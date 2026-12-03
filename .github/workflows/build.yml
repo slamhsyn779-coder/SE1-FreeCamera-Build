@@ -16,15 +16,34 @@ jobs:
       - name: Organize project folders
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Continue"
           New-Item -ItemType Directory -Force -Path "proj/SniperElite.FreeCamera/se1" | Out-Null
           New-Item -ItemType Directory -Force -Path "proj/SniperElite.FreeCamera/utils" | Out-Null
-          if (Test-Path "SniperElite.FreeCamera.sln") { Copy-Item "SniperElite.FreeCamera.sln" "proj/" -Force }
+
+          $slnFile = Get-ChildItem -Filter "*.sln" -Recurse | Select-Object -First 1
+          if ($slnFile) {
+            Copy-Item $slnFile.FullName "proj/" -Force
+          }
+
           $se1Files = @("Camera.cpp","Camera.h","Matrix.cpp","Matrix.h","Vector.cpp","Vector.h")
-          foreach ($f in $se1Files) { if (Test-Path $f) { Copy-Item $f "proj/SniperElite.FreeCamera/se1/" -Force } }
+          foreach ($f in $se1Files) {
+            $found = Get-ChildItem -Filter $f -Recurse | Select-Object -First 1
+            if ($found) { Copy-Item $found.FullName "proj/SniperElite.FreeCamera/se1/" -Force }
+          }
+
           $utilsFiles = @("MemoryMgr.h","Patterns.cpp","Patterns.h")
-          foreach ($f in $utilsFiles) { if (Test-Path $f) { Copy-Item $f "proj/SniperElite.FreeCamera/utils/" -Force } }
+          foreach ($f in $utilsFiles) {
+            $found = Get-ChildItem -Filter $f -Recurse | Select-Object -First 1
+            if ($found) { Copy-Item $found.FullName "proj/SniperElite.FreeCamera/utils/" -Force }
+          }
+
           $mainFiles = @("FreeCamera.cpp","FreeCamera.h","IniReader.cpp","IniReader.h","SettingsMgr.cpp","SettingsMgr.h","SniperElite.FreeCamera.rc","SniperElite.FreeCamera.vcxproj","SniperElite.FreeCamera.vcxproj.filters","core.cpp","core.h","dllmain.cpp","framework.h","pch.cpp","pch.h","resource.h")
-          foreach ($f in $mainFiles) { if (Test-Path $f) { Copy-Item $f "proj/SniperElite.FreeCamera/" -Force } }
+          foreach ($f in $mainFiles) {
+            $found = Get-ChildItem -Filter $f -Recurse | Select-Object -First 1
+            if ($found) { Copy-Item $found.FullName "proj/SniperElite.FreeCamera/" -Force }
+          }
+
+          Get-ChildItem -Path "proj" -Recurse | Select-Object FullName
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
@@ -32,12 +51,20 @@ jobs:
       - name: Build Solution
         shell: pwsh
         run: |
-          $vsDir = Get-ChildItem "C:\Program Files\Microsoft Visual Studio" -Directory | Select-Object -First 1
-          $toolset = if ($vsDir.Name -eq "2022") { "v143" } else { "v143" }
-          msbuild "proj/SniperElite.FreeCamera.sln" /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=$toolset /p:WindowsTargetPlatformVersion=10.0
+          $target = Get-ChildItem -Path "proj" -Include "*.sln","*.vcxproj" -Recurse | Select-Object -First 1
+          if (-not $target) {
+            $target = Get-ChildItem -Include "*.sln","*.vcxproj" -Recurse | Select-Object -First 1
+          }
+          if (-not $target) {
+            Write-Error "No .sln or .vcxproj file found in repository."
+            exit 1
+          }
+          Write-Host "Building: $($target.FullName)"
+          msbuild $target.FullName /p:Configuration=Release /p:Platform=Win32 /p:WindowsTargetPlatformVersion=10.0
 
       - name: Upload Built Files
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: SniperElite-FreeCamera-ASI
           path: |
