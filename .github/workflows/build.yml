@@ -1,0 +1,39 @@
+name: Build ASI Mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP if present
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Filter "*.zip" -Recurse | Select-Object -First 1
+          if ($zip) { Expand-Archive -Path $zip.FullName -DestinationPath "unpacked" -Force }
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Solution
+        shell: pwsh
+        run: |
+          $sln = Get-ChildItem -Filter "SniperElite.FreeCamera.sln" -Recurse | Select-Object -First 1
+          if (-not $sln) { throw "SniperElite.FreeCamera.sln not found" }
+          msbuild $sln.FullName /p:Configuration=Release /p:Platform=Win32
+
+      - name: Upload Built Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: SniperElite-FreeCamera-ASI
+          path: |
+            **/Release/*.asi
+            **/Release/*.dll
+            **/*.ini
