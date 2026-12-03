@@ -6,22 +6,24 @@ eSettingsManager* SettingsMgr = new eSettingsManager;
 
 eSettingsManager::eSettingsManager()
 {
+	ResetKeys();
+
 	CIniReader ini("");
 
-	iFreeCameraEnableKey = ini.ReadInteger("Settings", "iFreeCameraEnableKey", 0);
-	iFreeCameraKeyForward = ini.ReadInteger("Settings", "iFreeCameraKeyForward", 0);
-	iFreeCameraKeyBack = ini.ReadInteger("Settings", "iFreeCameraKeyBack", 0);
-	iFreeCameraKeyLeft = ini.ReadInteger("Settings", "iFreeCameraKeyLeft", 0);
-	iFreeCameraKeyRight = ini.ReadInteger("Settings", "iFreeCameraKeyRight", 0);
-	iFreeCameraKeyUp = ini.ReadInteger("Settings", "iFreeCameraKeyUp", 0);
-	iFreeCameraKeyDown = ini.ReadInteger("Settings", "iFreeCameraKeyDown", 0);
-	iFreeCameraKeySlowDown = ini.ReadInteger("Settings", "iFreeCameraKeySlowDown", 0);
-	iFreeCameraKeySpeedUp = ini.ReadInteger("Settings", "iFreeCameraKeySpeedUp", 0);
-	iFreeCameraKeyFoVIncrease = ini.ReadInteger("Settings", "iFreeCameraKeyFoVIncrease", 0);
-	iFreeCameraKeyFoVDecrease = ini.ReadInteger("Settings", "iFreeCameraKeyFoVDecrease", 0);
-	iFreeCameraKeyPause = ini.ReadInteger("Settings", "iFreeCameraKeyPause", 0);
-	fFreeCameraSpeed = ini.ReadFloat("Settings", "fFreeCameraSpeed", 0.05f);
-	fFreeCameraModifierScale = ini.ReadFloat("Settings", "fFreeCameraModifierScale", 4.0f);
+	iFreeCameraEnableKey = ini.ReadInteger("Settings", "iFreeCameraEnableKey", iFreeCameraEnableKey);
+	iFreeCameraKeyForward = ini.ReadInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
+	iFreeCameraKeyBack = ini.ReadInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
+	iFreeCameraKeyLeft = ini.ReadInteger("Settings", "iFreeCameraKeyLeft", iFreeCameraKeyLeft);
+	iFreeCameraKeyRight = ini.ReadInteger("Settings", "iFreeCameraKeyRight", iFreeCameraKeyRight);
+	iFreeCameraKeyUp = ini.ReadInteger("Settings", "iFreeCameraKeyUp", iFreeCameraKeyUp);
+	iFreeCameraKeyDown = ini.ReadInteger("Settings", "iFreeCameraKeyDown", iFreeCameraKeyDown);
+	iFreeCameraKeySlowDown = ini.ReadInteger("Settings", "iFreeCameraKeySlowDown", iFreeCameraKeySlowDown);
+	iFreeCameraKeySpeedUp = ini.ReadInteger("Settings", "iFreeCameraKeySpeedUp", iFreeCameraKeySpeedUp);
+	iFreeCameraKeyFoVIncrease = ini.ReadInteger("Settings", "iFreeCameraKeyFoVIncrease", iFreeCameraKeyFoVIncrease);
+	iFreeCameraKeyFoVDecrease = ini.ReadInteger("Settings", "iFreeCameraKeyFoVDecrease", iFreeCameraKeyFoVDecrease);
+	iFreeCameraKeyPause = ini.ReadInteger("Settings", "iFreeCameraKeyPause", iFreeCameraKeyPause);
+	fFreeCameraSpeed = ini.ReadFloat("Settings", "fFreeCameraSpeed", fFreeCameraSpeed);
+	fFreeCameraModifierScale = ini.ReadFloat("Settings", "fFreeCameraModifierScale", fFreeCameraModifierScale);
 }
 
 void eSettingsManager::SaveSettings()
@@ -30,18 +32,18 @@ void eSettingsManager::SaveSettings()
 
 void eSettingsManager::ResetKeys()
 {
-	iFreeCameraEnableKey = VK_F1;
-	iFreeCameraKeyForward = 104;
-	iFreeCameraKeyBack = 98;
-	iFreeCameraKeyLeft = 100;
-	iFreeCameraKeyRight = 102;
-	iFreeCameraKeyUp = 103;
-	iFreeCameraKeyDown = 97;
-	iFreeCameraKeySlowDown = 101;
-	iFreeCameraKeySpeedUp = 96;
-	iFreeCameraKeyFoVIncrease = 107;
-	iFreeCameraKeyFoVDecrease = 109;
-	iFreeCameraKeyPause = VK_PAUSE;
+	iFreeCameraEnableKey = VK_F1;       // F1
+	iFreeCameraKeyForward = 'W';        // W
+	iFreeCameraKeyBack = 'S';           // S
+	iFreeCameraKeyLeft = 'A';           // A
+	iFreeCameraKeyRight = 'D';          // D
+	iFreeCameraKeyUp = VK_SPACE;        // Space
+	iFreeCameraKeyDown = VK_CONTROL;    // Ctrl
+	iFreeCameraKeySlowDown = 'Q';       // Q
+	iFreeCameraKeySpeedUp = 'E';        // E
+	iFreeCameraKeyFoVIncrease = VK_OEM_PLUS;  // +
+	iFreeCameraKeyFoVDecrease = VK_OEM_MINUS; // -
+	iFreeCameraKeyPause = VK_PAUSE;     // Pause
 
 	fFreeCameraSpeed = 0.05f;
 	fFreeCameraModifierScale = 4.0f;
